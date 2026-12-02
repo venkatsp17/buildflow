@@ -31,7 +31,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export function PricesScreen() {
-  const { logout, token, user: currentUser } = useAuth();
+  const { logout, token, user: currentUser, refreshUser } = useAuth();
 
   const [activeTab, setActiveTab] = useState<Tab>('priceLists');
   const [priceLists, setPriceLists] = useState<PriceList[]>([]);
@@ -112,6 +112,7 @@ export function PricesScreen() {
     if (!token || !managingUser) return;
     try {
       await assignPriceList(token, managingUser.id, priceListId);
+      if (managingUser.id === currentUser?.id) await refreshUser();
       setManagingUser(null);
       load();
     } catch (err) {
@@ -278,7 +279,7 @@ export function PricesScreen() {
                   </View>
                   <Text style={styles.cardSubtitle}>
                     @{teamUser.username} · {roleLabel(teamUser.role)}
-                    {teamUser.role === 'sales' ? ` · ${priceListName(teamUser.priceListId)}` : ''}
+                    {` · ${priceListName(teamUser.priceListId)}`}
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -328,22 +329,18 @@ export function PricesScreen() {
               @{managingUser.username} · {roleLabel(managingUser.role)}
             </Text>
 
-            {managingUser.role === 'sales' && (
-              <>
-                <Text style={styles.sheetSectionLabel}>PRICE LIST</Text>
-                <Pressable style={styles.assignRow} onPress={() => handleAssignPriceList(null)}>
-                  <Text style={styles.assignRowText}>Unassigned</Text>
-                  {!managingUser.priceListId && <Ionicons name="checkmark" size={18} color={colors.amber} />}
-                </Pressable>
+            <Text style={styles.sheetSectionLabel}>PRICE LIST</Text>
+            <Pressable style={styles.assignRow} onPress={() => handleAssignPriceList(null)}>
+              <Text style={styles.assignRowText}>Unassigned</Text>
+              {!managingUser.priceListId && <Ionicons name="checkmark" size={18} color={colors.amber} />}
+            </Pressable>
 
-                {priceLists.map((list) => (
-                  <Pressable key={list.id} style={styles.assignRow} onPress={() => handleAssignPriceList(list.id)}>
-                    <Text style={styles.assignRowText}>{list.name}</Text>
-                    {managingUser.priceListId === list.id && <Ionicons name="checkmark" size={18} color={colors.amber} />}
-                  </Pressable>
-                ))}
-              </>
-            )}
+            {priceLists.map((list) => (
+              <Pressable key={list.id} style={styles.assignRow} onPress={() => handleAssignPriceList(list.id)}>
+                <Text style={styles.assignRowText}>{list.name}</Text>
+                {managingUser.priceListId === list.id && <Ionicons name="checkmark" size={18} color={colors.amber} />}
+              </Pressable>
+            ))}
 
             {!isSuperUser ? (
               <Text style={styles.selfNote}>Only a super user can disable or enable accounts.</Text>

@@ -75,6 +75,16 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 		Active:            true,
 		MustResetPassword: true,
 	}
+	// A single company price list is the default for new sales and manager
+	// accounts. Multiple lists still require an explicit manager assignment.
+	var priceLists []models.PriceList
+	if err := h.DB.Select("id").Order("id asc").Limit(2).Find(&priceLists).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load default price list"})
+		return
+	}
+	if len(priceLists) == 1 {
+		user.PriceListID = &priceLists[0].ID
+	}
 	if err := h.DB.Create(&user).Error; err != nil {
 		c.JSON(http.StatusConflict, gin.H{"error": "username already taken"})
 		return

@@ -442,7 +442,7 @@ export function NewOrderModal({ visible, onClose, onCreated }: Props) {
                   <Text style={item.unitPrice != null ? styles.priceDisplayValue : styles.priceDisplayEmpty}>
                     {item.unitPrice != null
                       ? `${CURRENCY}${item.unitPrice.toLocaleString()} / unit before GST`
-                      : 'Pick a product for price'}
+                      : item.productId ? 'Price unavailable' : 'Pick a product for price'}
                   </Text>
                 </View>
               </View>
@@ -458,9 +458,11 @@ export function NewOrderModal({ visible, onClose, onCreated }: Props) {
                 keyboardType="decimal-pad"
               />
               {Number(item.discountPercent) > 100 && <Text style={styles.itemWarning}>Discount must be 0–100%</Text>}
-              {!!item.productId && (item.unitPrice == null || item.gstRate == null || !item.taxCategory ||
+              {!!item.productId && item.unitPrice == null &&
+                <Text style={styles.itemWarning}>Assign a price list and check this product's price.</Text>}
+              {!!item.productId && (item.gstRate == null || !item.taxCategory ||
                 (item.taxCategory === 'taxable' && !item.hsnCode)) &&
-                <Text style={styles.itemWarning}>This product needs a price and GST configuration before ordering.</Text>}
+                <Text style={styles.itemWarning}>This product needs GST configuration before ordering.</Text>}
               <TextInput
                 style={[styles.input, styles.plainInput, styles.notesFullInput]}
                 placeholder="Specs / notes"
